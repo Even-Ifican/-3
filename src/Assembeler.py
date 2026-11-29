@@ -3,22 +3,34 @@ import csv
 import sys
 from dataclasses import dataclass
 
-
 COMMANDS = {
-    "LOAD":  (25, 5, {"B": (5, 3),  "C": (8, 25)}),
-    "READ":  (26, 4, {"B": (5, 17), "C": (22, 3)}),
-    "WRITE": (16, 2, {"B": (5, 3),  "C": (8, 3)}),
-    "SQRT":  (18, 4, {"B": (5, 3),  "C": (8, 17)}),
+    "LOAD": (
+        25, 5,
+        {"B": (5, 3), "C": (8, 25)}
+    ),
+    "READ": (
+        26, 4,
+        {"B": (5, 17), "C": (22, 3)}
+    ),
+    "WRITE": (
+        16, 2,
+        {"B": (5, 3), "C": (8, 3)}
+    ),
+    "SQRT": (
+        18, 4,
+        {"B": (5, 3), "C": (8, 17)}
+    ),
 }
 A_FIELD = (0, 5)
 
 
 class AsmError(Exception):
-
+    """Ошибка ассемблирования."""
 
 
 @dataclass
 class Instruction:
+    """Внутреннее представление команды."""
     mnemonic: str
     a: int
     b: int
@@ -30,13 +42,18 @@ def parse_int(text: str, line_no: int) -> int:
     try:
         return int(text.strip(), 0)
     except ValueError:
-        raise AsmError(f"строка {line_no}: '{text}' не является целым числом")
+        raise AsmError(
+            f"строка {line_no}: '{text}' не является целым числом"
+        )
 
 
 def check_range(name: str, value: int, width: int, line_no: int) -> None:
     if not 0 <= value < (1 << width):
+        max_val = (1 << width) - 1
         raise AsmError(
-            f"строка {line_no}: поле {name}={value} вне диапазона 0..{(1 << width) - 1}")
+            f"строка {line_no}: поле {name}={value} "
+            f"вне диапазона 0..{max_val}"
+        )
 
 
 def parse_source(path: str) -> list:
@@ -45,14 +62,21 @@ def parse_source(path: str) -> list:
         for line_no, row in enumerate(csv.reader(f), start=1):
             row = [cell.strip() for cell in row]
             if not row or not row[0] or row[0].startswith("#"):
-                continue  # пустая строка или комментарий
+                continue
+
             mnemonic = row[0].upper()
             if mnemonic not in COMMANDS:
-                raise AsmError(f"строка {line_no}: неизвестная команда '{row[0]}'")
+                raise AsmError(
+                    f"строка {line_no}: неизвестная команда '{row[0]}'"
+                )
+
             opcode, size, fields = COMMANDS[mnemonic]
             if len(row) != 3:
                 raise AsmError(
-                    f"строка {line_no}: команда {mnemonic} требует 2 операнда (B, C)")
+                    f"строка {line_no}: команда {mnemonic} "
+                    f"требует 2 операнда (B, C)"
+                )
+
             b = parse_int(row[1], line_no)
             c = parse_int(row[2], line_no)
             check_range("B", b, fields["B"][1], line_no)
@@ -85,8 +109,10 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Ассемблер УВМ")
     parser.add_argument("source", help="путь к исходному файлу (CSV)")
     parser.add_argument("output", help="путь к двоичному файлу-результату")
-    parser.add_argument("--test", action="store_true",
-                        help="режим тестирования: вывести машинный код в байтовом формате")
+    parser.add_argument(
+        "--test", action="store_true",
+        help="режим тестирования: вывести машинный код в байтовом формате"
+    )
     args = parser.parse_args(argv)
 
     try:

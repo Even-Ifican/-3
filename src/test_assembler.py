@@ -5,7 +5,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 
 from Assembeler import (COMMANDS, Instruction, assemble, encode, format_bytes,
-                       main, parse_source, translate)
+                        main, parse_source, translate)
 
 SPEC_BYTES = bytes([
     0xD9, 0x29, 0x02, 0x00, 0x00,
@@ -41,7 +41,15 @@ class SpecTests(unittest.TestCase):
     def test_parse_file(self):
         program = parse_source("examples/spec_tests.csv")
         got = [(i.a, i.b, i.c) for i in program]
-        self.assertEqual(got, [(25, 6, 553), (26, 351, 7), (16, 7, 6), (18, 7, 615)])
+
+
+        expected = [
+            (25, 6, 553),
+            (26, 351, 7),
+            (16, 7, 6),
+            (18, 7, 615)
+        ]
+        self.assertEqual(got, expected)
 
 
 class Stage2Tests(unittest.TestCase):

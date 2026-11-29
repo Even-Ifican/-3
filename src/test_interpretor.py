@@ -38,13 +38,24 @@ class VMTests(unittest.TestCase):
     def test_decode_spec_commands(self):
         vm = VM(bytes([0xD9, 0x29, 0x02, 0x00, 0x00]))
         ins = vm.fetch()
-        self.assertEqual((ins.mnemonic, ins.a, ins.b, ins.c), ("LOAD", 25, 6, 553))
+        self.assertEqual(
+            (ins.mnemonic, ins.a, ins.b, ins.c),
+            ("LOAD", 25, 6, 553)
+        )
+
         vm = VM(bytes([0xFA, 0x2B, 0xC0, 0x01]))
         ins = vm.fetch()
-        self.assertEqual((ins.mnemonic, ins.a, ins.b, ins.c), ("READ", 26, 351, 7))
+        self.assertEqual(
+            (ins.mnemonic, ins.a, ins.b, ins.c),
+            ("READ", 26, 351, 7)
+        )
+
         vm = VM(bytes([0xF0, 0x06]))
         ins = vm.fetch()
-        self.assertEqual((ins.mnemonic, ins.a, ins.b, ins.c), ("WRITE", 16, 7, 6))
+        self.assertEqual(
+            (ins.mnemonic, ins.a, ins.b, ins.c),
+            ("WRITE", 16, 7, 6)
+        )
 
     def test_code_in_shared_memory(self):
         code = build([("LOAD", 0, 1)])
@@ -90,31 +101,41 @@ class CopyArrayTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             binary = os.path.join(d, "copy.bin")
             dump = os.path.join(d, "dump.xml")
+
             with redirect_stdout(StringIO()):
                 Assembeler.main(["examples/copy_array.csv", binary])
+
             buf = StringIO()
             with redirect_stdout(buf):
                 rc = main([binary, dump, "300:305"])
+
             self.assertEqual(rc, 0)
             self.assertIn("Выполнено команд: 25", buf.getvalue())
+
             root = ET.parse(dump).getroot()
-            cells = [(int(c.get("address")), int(c.get("value")))
-                     for c in root.iter("cell")]
-            self.assertEqual(cells, [(300, 11), (301, 22), (302, 33),
-                                     (303, 44), (304, 55)])
+            cells = [
+                (int(c.get("address")), int(c.get("value")))
+                for c in root.iter("cell")
+            ]
+            self.assertEqual(cells, [
+                (300, 11), (301, 22), (302, 33), (303, 44), (304, 55)
+            ])
 
 
 class SqrtTests(unittest.TestCase):
     def test_decode_spec_sqrt(self):
         vm = VM(bytes([0xF2, 0x67, 0x02, 0x00]))
         ins = vm.fetch()
-        self.assertEqual((ins.mnemonic, ins.a, ins.b, ins.c), ("SQRT", 18, 7, 615))
+        self.assertEqual(
+            (ins.mnemonic, ins.a, ins.b, ins.c),
+            ("SQRT", 18, 7, 615)
+        )
 
     def test_sqrt_to_memory(self):
         vm = VM(build([("LOAD", 7, 81), ("SQRT", 7, 300)]))
         vm.run()
         self.assertEqual(vm.memory[300], 9)
-        self.assertEqual(vm.registers[7], 81)     # операнд не изменился
+        self.assertEqual(vm.registers[7], 81)  # операнд не изменился
 
     def test_sqrt_floor(self):
         vm = VM(build([("LOAD", 0, 99), ("SQRT", 0, 300)]))
@@ -132,12 +153,17 @@ class SqrtTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             binary = os.path.join(d, "sqrt.bin")
             dump = os.path.join(d, "dump.xml")
+
             with redirect_stdout(StringIO()):
                 Assembeler.main(["examples/sqrt_test.csv", binary])
+
             with redirect_stdout(StringIO()):
                 rc = main([binary, dump, "200:206"])
+
             self.assertEqual(rc, 0)
-            values = [int(c.get("value")) for c in ET.parse(dump).getroot().iter("cell")]
+
+            root = ET.parse(dump).getroot()
+            values = [int(c.get("value")) for c in root.iter("cell")]
             self.assertEqual(values, [12, 1000, 25, 0, 1, 5792])
 
 
