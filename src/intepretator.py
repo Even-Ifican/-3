@@ -74,7 +74,6 @@ class VM:
         elif ins.mnemonic == "WRITE":
             self.write_mem(self.registers[ins.c], self.registers[ins.b])
         elif ins.mnemonic == "SQRT":
-            # mem[C] = целая часть sqrt(reg[B])
             self.write_mem(ins.c, math.isqrt(self.registers[ins.b]))
         else:
             raise VMError(f"неизвестная команда {ins.mnemonic}")

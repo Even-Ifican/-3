@@ -135,7 +135,7 @@ class SqrtTests(unittest.TestCase):
         vm = VM(build([("LOAD", 7, 81), ("SQRT", 7, 300)]))
         vm.run()
         self.assertEqual(vm.memory[300], 9)
-        self.assertEqual(vm.registers[7], 81)  # операнд не изменился
+        self.assertEqual(vm.registers[7], 81)
 
     def test_sqrt_floor(self):
         vm = VM(build([("LOAD", 0, 99), ("SQRT", 0, 300)]))
