@@ -22,6 +22,7 @@ COMMANDS = {
     ),
 }
 A_FIELD = (0, 5)
+EXPECTED_COLUMNS = 3
 
 
 class AsmError(Exception):
@@ -71,7 +72,7 @@ def parse_source(path: str) -> list:
                 )
 
             opcode, size, fields = COMMANDS[mnemonic]
-            if len(row) != 3:
+            if len(row) != EXPECTED_COLUMNS:
                 raise AsmError(
                     f"строка {line_no}: команда {mnemonic} "
                     f"требует 2 операнда (B, C)"
