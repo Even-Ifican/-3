@@ -1,9 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<memory start="200" end="206">
-  <cell address="200" value="12" />
-  <cell address="201" value="1000" />
-  <cell address="202" value="25" />
-  <cell address="203" value="0" />
-  <cell address="204" value="1" />
-  <cell address="205" value="5792" />
-</memory>
