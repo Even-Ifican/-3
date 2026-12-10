@@ -3,7 +3,7 @@ import math
 import os
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as et
 from pathlib import Path
 from contextlib import redirect_stdout
 from io import StringIO
@@ -12,7 +12,7 @@ import Assembeler
 from intepretator import VM, main
 
 
-# Корневая папка проекта и папка с тестовыми CSV
+
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests"
 
@@ -96,7 +96,7 @@ class VectorSqrtTests(unittest.TestCase):
 
                     self.assertEqual(rc, 0)
 
-                    tree = ET.parse(dump).getroot()
+                    tree = et.parse(dump).getroot()
 
                     cells = [
                         (int(c.get("address")), int(c.get("value")))

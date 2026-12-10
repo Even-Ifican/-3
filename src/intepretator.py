@@ -1,7 +1,7 @@
 import argparse
 import math
 import sys
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as et
 
 from Assembeler import A_FIELD, COMMANDS, Instruction
 
@@ -102,16 +102,16 @@ def parse_range(text: str) -> tuple:
 
 
 def dump_xml(vm: VM, start: int, end: int, path: str) -> None:
-    root = ET.Element("memory", start=str(start), end=str(end))
+    root = et.Element("memory", start=str(start), end=str(end))
     for addr in range(start, end):
-        ET.SubElement(
+        et.SubElement(
             root,
             "cell",
             address=str(addr),
             value=str(vm.memory[addr])
         )
-    tree = ET.ElementTree(root)
-    ET.indent(tree, space="  ")
+    tree = et.ElementTree(root)
+    et.indent(tree, space="  ")
     tree.write(path, encoding="utf-8", xml_declaration=True)
 
 

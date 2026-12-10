@@ -2,7 +2,7 @@
 import os
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as et
 from pathlib import Path
 from contextlib import redirect_stdout
 from io import StringIO
@@ -11,7 +11,7 @@ import Assembeler
 from intepretator import MEM_SIZE, VM, VMError, main, parse_range
 
 
-# Корневая папка проекта и папка с тестовыми CSV
+
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests"
 
@@ -148,7 +148,7 @@ class CopyArrayTest(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertIn("Выполнено команд: 30", buf.getvalue())
 
-            root = ET.parse(dump).getroot()
+            root = et.parse(dump).getroot()
 
             cells = [
                 (int(c.get("address")), int(c.get("value")))
@@ -228,7 +228,7 @@ class SqrtTests(unittest.TestCase):
 
             self.assertEqual(rc, 0)
 
-            root = ET.parse(dump).getroot()
+            root = et.parse(dump).getroot()
 
             values = [
                 int(c.get("value"))
